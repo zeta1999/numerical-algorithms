@@ -7,3 +7,5 @@ sweep*.out
 fadd.json
 opt-*.json
 cpp-opt-*.json
+f32f64*
+fadd32.json

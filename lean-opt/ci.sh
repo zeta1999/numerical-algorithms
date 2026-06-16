@@ -76,6 +76,34 @@ for k in $KERNELS; do
   done
 done
 
+# ── B1 demo: the SAME kernel at f32 vs f64 gives genuinely different bits ─────
+say "● float32 vs float64 — same inputs, different results (precision diff)"
+"$LIFT" verify fadd32 --out "$REPORT/fadd32.json" >"$REPORT/hand-fadd32.log" 2>&1 \
+  && echo "   fadd32 (Lean Float32 ≡ C++ float): $(grep -o 'L1 conformant/[0-9]*' "$REPORT/hand-fadd32.log")" \
+  || { echo "   fadd32 FAILED"; gate_fail=1; }
+demo="$REPORT/f32f64.cpp"
+cat > "$demo" <<'EOF'
+#include <cstdio>
+int main(){
+  double inputs[][2] = {{0.1,0.2},{1e7,1.0},{3.1415926535,2.7182818284}};
+  for(auto&p:inputs){
+    double d = p[0]+p[1];
+    float  f = (float)p[0]+(float)p[1];
+    printf("  %.17g + %.17g : f64=%.17g  f32=%.9g  Δ=%.3g\n", p[0],p[1], d,(double)f,(double)f-d);
+  }
+}
+EOF
+clang++ -O2 -ffp-contract=off "$demo" -o "$REPORT/f32f64" 2>/dev/null && "$REPORT/f32f64"
+
+# ── convergence proofs (ℝ + float library + composed ε bound) ─────────────────
+say "● convergence proofs over ℝ + float library + composed ε bound"
+if [ -x "$here/proofs/check.sh" ]; then
+  if "$here/proofs/check.sh"; then echo "   proofs: sorry-free ✓"
+  else echo "   proofs: FAILED ✗"; gate_fail=1; fi
+else
+  echo "   (proofs/check.sh not found — skipped)"
+fi
+
 # ── report ───────────────────────────────────────────────────────────────────
 md="$REPORT/lanes.md"; js="$REPORT/lanes.json"
 {

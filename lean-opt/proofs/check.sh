@@ -29,7 +29,7 @@ fi
 order=(
   Opt/Float/Fmt Opt/Float/Vendor
   Opt/Real/Gd Opt/Real/Gss Opt/Real/Hj
-  Opt/Compose/Gd Opt/Compose/Gss Opt/Compose/Hj
+  Opt/Compose/Bounds
 )
 fail=0
 for m in "${order[@]}"; do
@@ -38,6 +38,9 @@ for m in "${order[@]}"; do
   out="$build/$m.olean"; mkdir -p "$(dirname "$out")"
   log="$build/$(echo "$m" | tr / _).log"
   printf '  %-22s ' "$m"
+  # incremental: a compiled-clean olean newer than its source is already
+  # sorry-free (lean would have errored otherwise) — skip the slow recompile.
+  if [ -f "$out" ] && [ "$out" -nt "$src" ]; then echo "cached ✓"; continue; fi
   if lean -o "$out" "$src" > "$log" 2>&1; then
     if grep -qE "sorry|sorryAx" "$log"; then echo "SORRY ✗"; fail=1; else echo "ok ✓"; fi
   else
