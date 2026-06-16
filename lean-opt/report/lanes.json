@@ -1,0 +1,18 @@
+{
+  "kernels": ["gss", "gd", "hj"],
+  "lanes": ["claude", "skill", "gemma", "qwen"],
+  "matrix": [
+    {"kernel":"gss","lane":"claude","status":"PASS","iters":"1","secs":1},
+    {"kernel":"gss","lane":"skill","status":"PASS","iters":"1","secs":30},
+    {"kernel":"gss","lane":"gemma","status":"FAIL","iters":"4","secs":2},
+    {"kernel":"gss","lane":"qwen","status":"SKIP","iters":"–","secs":0},
+    {"kernel":"gd","lane":"claude","status":"PASS","iters":"1","secs":1},
+    {"kernel":"gd","lane":"skill","status":"PASS","iters":"1","secs":18},
+    {"kernel":"gd","lane":"gemma","status":"FAIL","iters":"4","secs":1},
+    {"kernel":"gd","lane":"qwen","status":"SKIP","iters":"–","secs":1},
+    {"kernel":"hj","lane":"claude","status":"PASS","iters":"1","secs":0},
+    {"kernel":"hj","lane":"skill","status":"PASS","iters":"1","secs":19},
+    {"kernel":"hj","lane":"gemma","status":"FAIL","iters":"4","secs":2},
+    {"kernel":"hj","lane":"qwen","status":"SKIP","iters":"–","secs":0}
+  ]
+}
